@@ -9,14 +9,14 @@
 
 module fp_mul_int #(
     parameter fpnew_pkg_snax::fp_format_e  FpFormat_a   = fpnew_pkg_snax::fp_format_e'(2),   //FP16 
-    parameter fpnew_pkg_snax::int_format_e IntFormat_b  = fpnew_pkg_snax::int_format_e'(4),  //int4
+    parameter fpnew_pkg_snax::int_format_e IntFormat_b  = fpnew_pkg_snax::INT4,
     parameter fpnew_pkg_snax::fp_format_e  FpFormat_b   = fpnew_pkg_snax::fp_format_e'(2),   //FP16 
     parameter fpnew_pkg_snax::fp_format_e  FpFormat_out = fpnew_pkg_snax::fp_format_e'(0),   //FP32
     parameter fpnew_pkg_snax::roundmode_e  RndMode      = fpnew_pkg_snax::roundmode_e'(0),
 
     parameter int unsigned WIDTH_a = fpnew_pkg_snax::fp_width(FpFormat_a),  // do not change
     parameter int unsigned WIDTH_b = fpnew_pkg_snax::fp_width(FpFormat_b),  // do not change
-    parameter int unsigned WIDTH_B = fpnew_pkg_snax::fp_width(IntFormat_b),  // do not change
+    parameter int unsigned WIDTH_B = fpnew_pkg_snax::int_width(IntFormat_b),  // do not change
     parameter int unsigned WIDTH_out = fpnew_pkg_snax::fp_width(FpFormat_out),  // do not change
     parameter int unsigned rnd_mode = RndMode  // do not change, we fix the round mode in rtl
 ) (
@@ -133,7 +133,7 @@ module fp_mul_int #(
   logic any_operand_inf;
   logic any_operand_nan;
   logic signalling_nan;
-  logic effective_subtraction;
+  localparam logic effective_subtraction = 1'b0;  // Pure multiplication
   logic tentative_sign;
 
   // Reduction for special case handling
@@ -224,7 +224,9 @@ module fp_mul_int #(
 
   logic        [    PRECISION_BITS_C:0] sum_shifted;
   logic        [    PRECISION_BITS_C:0] final_mantissa;
-  logic                                 sum_sticky_bits;
+  // FP16 times INT4 is exact in FP32. The 22-bit significand product
+  // fits without discarding any low bits, including for FP16 subnormals.
+  localparam logic sum_sticky_bits = 1'b0;
   logic                                 sticky_after_norm;
 
   logic signed [         EXP_WIDTH-1:0] final_exponent;

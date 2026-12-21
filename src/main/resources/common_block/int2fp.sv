@@ -18,7 +18,7 @@ module intN_to_fp16 #(
   logic [4:0] exponent;
   logic [9:0] mantissa;
 
-  logic unsigned [$clog2(INT_WIDTH):0] leading_zero_count;
+  logic unsigned [(INT_WIDTH > 1 ? $clog2(INT_WIDTH) : 1)-1:0] leading_zero_count;
 
   // Compute absolute value of int
   always_comb begin
